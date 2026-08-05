@@ -4,42 +4,37 @@
 --            Solution by Lorin Lange             --
 ----------------------------------------------------
 
+{-# LANGUAGE QuasiQuotes #-}
+
 module Main where
 
-import Text.Megaparsec ( Parsec, parse, between, 
-    skipManyTill, many, MonadParsec (try), anySingle, (<|>) )
-import Text.Megaparsec.Char ( char, string )
-import Data.Void ( Void )
-import Data.Either ( fromRight )
-import qualified Text.Megaparsec.Char.Lexer as L
-import Data.Composition ( (.:) )
+import Text.Regex.TDFA
+import Text.RawString.QQ
 
-type Parser = Parsec Void String
-
-data Mul = Mul Integer | Do | Dont
+data Instruction = Mul Int Int | Do | Dont 
     deriving Show
 
-parseInput :: Bool -> Parser [Mul]
-parseInput b = many . try . skipManyTill anySingle $ try cmd
-    where cmd    = if b then mulCmd <|> do_ <|> don't else mulCmd
-          mulCmd = between (string "mul(") (char ')') mul
-          mul    = Mul .: (*) <$> L.decimal <* char ',' <*> L.decimal
-          do_    = string "do()" >> return Do
-          don't  = string "don't()" >> return Dont
+regex :: String
+regex = [r|mul\(([0-9]{1,3}),([0-9]{1,3})\)|do\(\)|don't\(\)|]
 
-filterMul :: [Mul] -> [Mul]
-filterMul lst = filterMulH lst True
-    where filterMulH []        _ = []
-          filterMulH (Do:xs)   _ = filterMulH xs True
-          filterMulH (Dont:xs) _ = filterMulH xs False
-          filterMulH (x:xs)    b | b         = x : filterMulH xs b 
-                                 | otherwise =     filterMulH xs b
+parse :: String -> [Instruction]
+parse inp = map parseH (inp =~ regex) where
+    parseH ["do()", _, _]    = Do
+    parseH ["don't()", _, _] = Dont
+    parseH [_, x, y]         = Mul (read x) (read y)
+    parseH _                 = error "invalid instruction"
 
-solve :: ([Mul] -> [Mul]) -> Bool -> String -> Integer
-solve f b = sum . map (\(Mul v) -> v) . f . fromRight [] . parse (parseInput b) ""
+solve :: Bool -> [Instruction] -> Int
+solve respectState = go True where
+    go _ [] = 0
+    go enabled (Do:xs) | respectState = go True xs
+                       | otherwise    = go enabled xs
+    go enabled (Dont:xs) | respectState = go False xs
+                         | otherwise    = go enabled xs
+    go True  (Mul x y:xs) = x * y + go True xs
+    go False (Mul _ _:xs) = go False xs
 
 main :: IO()
 main = do input <- readFile "input.txt"
-
-          putStrLn $ "Part 1: " ++ show (solve id False input)
-          putStrLn $ "Part 2: " ++ show (solve filterMul True input)
+          putStrLn $ "Part 1: " ++ show (solve False $ parse input)
+          putStrLn $ "Part 2: " ++ show (solve True  $ parse input)
