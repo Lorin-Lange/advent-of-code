@@ -8,33 +8,32 @@
 
 module Main where
 
+import Data.List (foldl')
 import Text.Regex.TDFA
 import Text.RawString.QQ
 
-data Instruction = Mul Int Int | Do | Dont 
+data Instruction = Mul Int Int | Do | Don't
     deriving Show
 
-regex :: String
-regex = [r|mul\(([0-9]{1,3}),([0-9]{1,3})\)|do\(\)|don't\(\)|]
-
 parse :: String -> [Instruction]
-parse inp = map parseH (inp =~ regex) where
-    parseH ["do()", _, _]    = Do
-    parseH ["don't()", _, _] = Dont
-    parseH [_, x, y]         = Mul (read x) (read y)
-    parseH _                 = error "invalid instruction"
+parse inp = map parseH (inp =~ regex :: [[String]]) where
+    parseH ["do()",    _, _] = Do
+    parseH ["don't()", _, _] = Don't
+    parseH [_,         x, y] = Mul (read x) (read y)
+    parseH m                 = error ("invalid instruction: " ++ show m)
+    regex = [r|mul\(([0-9]{1,3}),([0-9]{1,3})\)|do\(\)|don't\(\)|]
 
-solve :: Bool -> [Instruction] -> Int
-solve respectState = go True where
-    go _ [] = 0
-    go enabled (Do:xs) | respectState = go True xs
-                       | otherwise    = go enabled xs
-    go enabled (Dont:xs) | respectState = go False xs
-                         | otherwise    = go enabled xs
-    go True  (Mul x y:xs) = x * y + go True xs
-    go False (Mul _ _:xs) = go False xs
+part1 :: [Instruction] -> Int
+part1 instrs = sum [x * y | Mul x y <- instrs]
 
-main :: IO()
-main = do input <- readFile "input.txt"
-          putStrLn $ "Part 1: " ++ show (solve False $ parse input)
-          putStrLn $ "Part 2: " ++ show (solve True  $ parse input)
+part2 :: [Instruction] -> Int
+part2 = snd . foldl' step (True, 0) where
+    step (_,    acc) Do        = (True,  acc)
+    step (_,    acc) Don't     = (False, acc)
+    step (True, acc) (Mul x y) = (True, acc + x * y)
+    step st          _         = st
+
+main :: IO ()
+main = do instrs <- parse <$> readFile "input.txt"
+          putStrLn $ "Part 1: " ++ show (part1 instrs)
+          putStrLn $ "Part 2: " ++ show (part2 instrs)
