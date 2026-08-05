@@ -16,11 +16,11 @@ data Instruction = Mul Int Int | Do | Don't
     deriving Show
 
 parse :: String -> [Instruction]
-parse inp = map parseH (inp =~ regex :: [[String]]) where
+parse s = map parseH (s =~ regex :: [[String]]) where
     parseH ["do()",    _, _] = Do
     parseH ["don't()", _, _] = Don't
     parseH [_,         x, y] = Mul (read x) (read y)
-    parseH m                 = error ("invalid instruction: " ++ show m)
+    parseH m                 = error $ "invalid instruction: " ++ show m
     regex = [r|mul\(([0-9]{1,3}),([0-9]{1,3})\)|do\(\)|don't\(\)|]
 
 part1 :: [Instruction] -> Int
