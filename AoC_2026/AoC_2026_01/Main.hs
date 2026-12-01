@@ -10,10 +10,10 @@ import Data.List (sort, sortBy, groupBy)
 
 getBy :: ((Int, Int) -> (Int, Int) -> Ordering) -> [Int] -> Int
 getBy o = product
-        . map (\(_, x) -> x)
+        . map snd
         . take 3
         . sortBy o
-        . map (\lst -> (length lst, head lst))
+        . map (\l -> (length l, head l))
         . groupBy (==)
 
 main :: IO()
