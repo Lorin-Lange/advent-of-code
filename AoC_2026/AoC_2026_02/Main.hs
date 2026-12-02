@@ -22,7 +22,7 @@ rearrange prog = unfoldr step ('r', counts)
     where counts          = Map.fromListWith (+) [(c, 1) | c <- prog]
           step (pos, cs)  = do c <- find (`Map.member` cs) (preferences pos)
                                pure (c, (c, Map.update decrement c cs))
-          preferences pos = take 6 . dropWhile (/= pos) $ cycle (reverse colours)
+          preferences pos = take 6 . dropWhile (/= pos) . cycle $ reverse colours
           decrement n     = if n > 1 then Just (n - 1) else Nothing
 
 main :: IO ()
