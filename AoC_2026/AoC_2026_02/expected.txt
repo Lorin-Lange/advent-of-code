@@ -1,0 +1,13 @@
+----------------------------------------------------
+--              Advent of Code 2026               --
+--          Day 2: Fulminating Farmland           --
+--            Solution by Lorin Lange             --
+----------------------------------------------------
+
+test_input.txt:
+Part 1: 16
+Part 2: 32
+
+input.txt:
+Part 1: 3963
+Part 2: 6427
