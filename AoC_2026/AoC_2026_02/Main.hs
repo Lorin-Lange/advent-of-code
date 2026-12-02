@@ -18,7 +18,7 @@ distance prog = sum $ zipWith step ('r' : prog) prog
           index c  = length $ takeWhile (/= c) colours
 
 rearrange :: String -> String
-rearrange prog   = unfoldr step ('r', counts)
+rearrange prog = unfoldr step ('r', counts)
     where counts          = Map.fromListWith (+) [(c, 1) | c <- prog]
           step (pos, cs)  = do c <- find (`Map.member` cs) (preferences pos)
                                pure (c, (c, Map.update decrement c cs))
