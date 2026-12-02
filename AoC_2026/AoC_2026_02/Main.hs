@@ -26,6 +26,6 @@ rearrange prog = unfoldr step ('r', counts)
           decrement n = if n > 1 then Just (n - 1) else Nothing
 
 main :: IO ()
-main = do inp <- filter (`elem` "roygbv") <$> readFile "test_input_2.txt"
+main = do inp <- filter (`elem` colours) <$> readFile "input.txt"
           putStrLn $ "Part 1: " ++ show (distance inp)
-          putStrLn $ "Part 2: " ++ show (distance (rearrange inp))
+          putStrLn $ "Part 2: " ++ show (distance $ rearrange inp)
